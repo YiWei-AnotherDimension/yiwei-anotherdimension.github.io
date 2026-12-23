@@ -562,7 +562,7 @@ main:not(.inside) .room, main:not(.inside) .leaf { transition:none }
 .to-res{touch-action:none;user-select:none;transition:translate .46s cubic-bezier(.16,1.46,.38,1),color .25s;translate:0 var(--drop,0px);text-shadow:0 0 14px rgba(255,235,195,var(--glow,0))}
 .to-res b{transition:translate .44s cubic-bezier(.2,1.5,.4,1)}
 .to-res:active{transition:translate .14s;translate:0 calc(3px + var(--drop,0px))}
-.to-res:active b{translate:0 6px}
+.to-res:active b{translate:0 -4px}
 @media(max-width:760px){
  #stage>.language{top:max(4vh,env(safe-area-inset-top));right:7vw}
  .nav>.language{margin-right:23px}
@@ -593,7 +593,10 @@ main:not(.inside) .room, main:not(.inside) .leaf { transition:none }
 @media(prefers-reduced-motion:reduce){.to-res,.to-res:active,.to-res:hover b,.to-res:active b{translate:none}}
 
 .binding[data-type=cover][data-issue=winter] .headrow{margin-top:0}
-.to-res b{pointer-events:none}
+#res[hidden], .to-res[hidden] {display:none}
+.to-res b {pointer-events:none;transform:rotate(225deg)}
+.to-res:hover b {translate:0 -3px}
+.to-res {-webkit-touch-callout:none;-webkit-user-select:none}
 .to-res{cursor:pointer}
 .to-res:active{cursor:grabbing}
 @media (max-width:760px){.to-res{bottom:max(3.2svh,env(safe-area-inset-bottom))}}
@@ -1213,7 +1216,13 @@ for(let i=0;i<24;i++){
 const res=$('#res'), mini=$('.mini'), miniSeek=$('#mini-seek'), viewer=$('.viewer');
 const types={music:['音乐','Music'],poem:['诗歌','Poetry'],images:['影像','Images'],shelf:['书影音','Books & Cinema'],note:['手记','Afterthoughts']};
 const goTo=(node,top=0)=>detail.scrollTo({top:node?node.getBoundingClientRect().top-detail.getBoundingClientRect().top+detail.scrollTop-top:0,behavior:reduce.matches?'instant':'smooth'});
-function toHero(){stopTrack();goTo(null);dock();$('#piece-title').focus({preventScroll:true})}
+function toHero() {
+  stopTrack();
+  goTo(null);
+  if (detail.scrollTop === 0) setMagazineOpen(false);
+  dock();
+  $('#piece-title').focus({ preventScroll: true });
+}
 $('.top').onclick=$('.mini-up').onclick=$('.mini-art').onclick=toHero;
 $('.to-wall').onclick=retreat;
 $('.to-res').onclick=enterMagazine;
@@ -1615,7 +1624,8 @@ function renderNotes(key){
   pages=(window.collections?.[key]||[]).flatMap(b=>b?.type==='note'&&Array.isArray(b.spreads)
     ?b.spreads.map((s,part)=>({...s,type:'note',title:b.title,part})):[b]).filter(b=>b&&types[b.type]&&(
     b.type==='note'?b.text?.trim():b.type==='poem'?b.lines?.some(Boolean):b.type==='music'?b.title?.trim():b.items?.length));
-  res.hidden=$('.to-res').hidden=!pages.length;
+  setMagazineOpen(false);
+  pull.hidden = !pages.length;
   turn(pages.length===1?1:0,false);
   $('.contents').hidden=pages.length===1;
   $('.turn-back').hidden=$('.turn-next').hidden=pages.length===1;
@@ -1649,7 +1659,10 @@ if (readIssue && episodes[readIssue]) {
     if(view!==readIssue)return;
     const requestedPage=Number(new URLSearchParams(location.search).get('page'));
     if(Number.isInteger(requestedPage)&&requestedPage>0)turn(requestedPage,false);
-    detail.scrollTop=$('.detail-wrap').offsetHeight;dock();
+    if (!pages.length) return;
+    setMagazineOpen(true);
+    detail.scrollTop = panel.offsetHeight;
+    dock();
   },{once:true});
 }
 const words={
@@ -1738,59 +1751,82 @@ function initializeLanguage(){
   applyLanguage();
 }
 initializeLanguage();
-const pull=$('.to-res');
-let tension=0,tensionTimer,dragStart=null,dragged=false,skipClick=0;
-function resetPull(){
-  clearTimeout(tensionTimer);tension=0;
-  pull.style.removeProperty('--drop');pull.style.removeProperty('--glow');
+const pull = $('.to-res');
+const panel = $('.detail-wrap');
+const swipeDistance = 56;
+let gesture = null;
+let suppressClick = false;
+let enteredBook = false;
+
+function resetPull() {
+  gesture = null;
+  pull.style.removeProperty('--drop');
+  pull.style.removeProperty('--glow');
 }
-function stretch(amount,dir=1){
-  tension=Math.max(0,amount);
-  const fraction=1-Math.exp(-tension/95);
-  pull.style.setProperty('--drop',dir*fraction*20+'px');
-  pull.style.setProperty('--glow',fraction);
+
+function setMagazineOpen(open) {
+  enteredBook = false;
+  res.hidden = !open;
+  pull.setAttribute('aria-expanded', String(open));
+  if (!open) mini.hidden = true;
 }
-function enterMagazine(e){
-  if(e?.detail && performance.now()<skipClick)return;
-  resetPull();
-  if(!reduce.matches){
-    pull.animate([{translate:'0 0'},{translate:'0 7px',offset:.42},{translate:'0 -2px'},{translate:'0 0'}],{duration:420,easing:'ease-in-out'});
+
+function enterMagazine(event) {
+  if (event && suppressClick && event.detail > 0) return;
+  if (!res.hidden || !pages.length) return;
+  setMagazineOpen(true);
+  goTo(res);
+  dock();
+  book.focus({ preventScroll: true });
+}
+
+// Remove the magazine from the scroll range once the reader returns to the episode.
+detail.addEventListener('scroll', () => {
+  if (res.hidden) return;
+  const edge = Math.max(0, panel.offsetHeight - detail.clientHeight);
+  if (detail.scrollTop > edge + 1) {
+    enteredBook = true;
+  } else if (enteredBook) {
+    setMagazineOpen(false);
   }
-  goTo(res);dock();book.focus({preventScroll:true});
+}, { passive: true });
+
+pull.addEventListener('pointerdown', event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  suppressClick = false;
+  gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+  pull.setPointerCapture(event.pointerId);
+});
+
+function measurePull(event) {
+  const up = gesture.y - event.clientY;
+  const sideways = Math.abs(event.clientX - gesture.x);
+  if (Math.hypot(up, sideways) > 8) suppressClick = true;
+  return up > sideways * 1.4 ? up : 0;
 }
-pull.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.button!==0)return;
-  skipClick=0;resetPull();
-  dragStart=e.clientY;dragged=false;
-  pull.setPointerCapture(e.pointerId);
+
+pull.addEventListener('pointermove', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const distance = measurePull(event);
+  const fraction = Math.min(1, distance / swipeDistance);
+  pull.style.setProperty('--drop', -14 * fraction + 'px');
+  pull.style.setProperty('--glow', fraction);
 });
-pull.addEventListener('pointermove',e=>{
-  if(dragStart===null||!pull.hasPointerCapture(e.pointerId))return;
-  const delta=e.clientY-dragStart;
-  if(Math.abs(delta)>6)dragged=true;
-  if(dragged)stretch(Math.abs(delta)*3,Math.sign(delta));
+
+pull.addEventListener('pointerup', event => {
+  if (gesture?.id !== event.pointerId) return;
+  const distance = measurePull(event);
+  resetPull();
+  if (distance >= swipeDistance) enterMagazine();
 });
-pull.addEventListener('pointerup',e=>{
-  if(dragStart===null)return;
-  dragStart=null;
-  const open=tension>=66;
-  if(dragged)skipClick=performance.now()+400;
-  resetPull();if(open)enterMagazine();
-});
-pull.addEventListener('pointercancel',()=>{dragStart=null;resetPull()});
-const panel=$('.detail-wrap');
-panel.addEventListener('wheel',e=>{
-  const overArrow=pull.contains(e.target);
-  if(reduce.matches||res.hidden||e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX)||(!overArrow&&e.deltaY<=0)||!e.cancelable){resetPull();return}
-  const edge=panel.offsetHeight-detail.clientHeight;
-  if(!overArrow&&Math.abs(detail.scrollTop-edge)>2)return;
-  e.preventDefault();
-  clearTimeout(tensionTimer);
-  stretch(tension+Math.abs(e.deltaY)*(e.deltaMode===1?18:e.deltaMode===2?260:1),Math.sign(e.deltaY));
-  if(tension>=115)enterMagazine();
-  else tensionTimer=setTimeout(resetPull,320);
-},{passive:false});
-detail.addEventListener('scroll',()=>{if(tension)resetPull()},{passive:true});
+
+function cancelPull(event) {
+  if (gesture?.id !== event.pointerId) return;
+  suppressClick = true;
+  resetPull();
+}
+pull.addEventListener('pointercancel', cancelPull);
+pull.addEventListener('lostpointercapture', cancelPull);
 
 show(route(),true);
 </script>
