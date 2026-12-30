@@ -65,7 +65,7 @@ function citeRow(parent, id, open=false) {
   put(topic,'span','',parent.classList.contains('song-notes')&&trackTitles[id]||item.title);
   put(topic,'small','',item.source);
   const more=put(d,'div','source-body');
-  if(id!==1&&id!==31)put(more,'div','source-orig',(id?'['+id+']  ':'')+item.orig);
+  if(id!==1&&id!==31)put(more,'div','source-orig',item.orig);
   put(more,'p','',item.note);
   const links=put(more,'div','source-links');
   if(id===0)issueLink(links,'incompetech.com','https://incompetech.com/');
@@ -163,7 +163,6 @@ function issueDirectory() {
     const scope=pages.filter((entry,i)=>mode==='music'?entry.type==='music':mode==='science'?i>0&&entry.type==='sources':true);
     const ids=scope.flatMap(entry=>entry.items.flatMap(leaf=>leaf[2]));
     const matching=ids.filter(id=>{
-      if(/^\[?\d{1,2}\]?$/.test(q))return id===Number(q.replace(/\D/g,''));
       const {title,source,orig,note}=issue02Sources[id];
       return [title,source,orig,note,id===0?'配乐 署名 萨蒂 Satie CC BY 4.0':''].join('').toLowerCase().replace(/\s+/g,'').includes(q);
     });
