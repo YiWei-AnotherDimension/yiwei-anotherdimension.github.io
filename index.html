@@ -1124,7 +1124,7 @@ function layout(){measure();paint(progress)}
 addEventListener('resize',layout);
 document.fonts.ready.then(layout);
 const episodes={
-  hormones:{id:'',length:0,date:'',num:'02',title:'荷尔蒙和避孕药',en:'Hormones and the Pill',index:0},
+  hormones:{id:'1ac73613-7b7a-47a4-ab13-643f9b441c34',length:2489,date:'30 DEC 2026',iso:'2026-12-30',num:'02',title:'荷尔蒙和避孕药',en:'Hormones and the Pill',index:0},
   winter:{id:'301c1e29-ae30-4603-9219-a4f0899959ad',length:1561,date:'20 DEC 2026',num:'01',title:'冬眠，美食和逃离',en:'Winter, Food and Escape',index:1},
   prologue:{id:'f81ea732-593e-4b64-9155-9f499b0f83b1',length:74,date:'17 DEC 2026',num:'00',title:'序章',en:'Prologue',index:2}
 };
@@ -1875,7 +1875,7 @@ pull.addEventListener('pointercancel', cancelPull);
 pull.addEventListener('lostpointercapture', cancelPull);
 
 show(route(),true);
-watchIssue02();
+if(!episodes.hormones.id)watchIssue02();
 </script>
 </body>
 </html>
