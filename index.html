@@ -612,7 +612,7 @@ main:not(.inside) .room, main:not(.inside) .leaf { transition:none }
 .deck{margin-top:clamp(30px,5vh,60px)}
 .binding[data-issue=prologue] .artist{display:none}
 @media(max-width:760px){
-  .to-res{min-width:82px;justify-content:flex-start}
+  .to-res{left:50%;transform:translateX(-50%);min-width:82px;justify-content:center}
   .deck{margin-top:27px}
   [data-locale=en] .turns{gap:7px;font-size:12px}
   [data-locale=en] .turns button{letter-spacing:0}
