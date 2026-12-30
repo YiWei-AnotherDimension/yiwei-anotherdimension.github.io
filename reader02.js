@@ -1,3 +1,21 @@
+const appleSongPages={
+  "0": {
+    "id": "1671007682",
+    "artist": "Pascal Rogé"
+  },
+  "72": {
+    "id": "1434916384",
+    "artist": "Loretta Lynn"
+  },
+  "73": {
+    "id": "1810905304",
+    "artist": "Lorde"
+  },
+  "75": {
+    "id": "1810905316",
+    "artist": "Lorde"
+  }
+};
 // Episode 02 — the original reference numbers stay stable across topics and search.
 function issueLink(parent, label, url) {
   const a=put(parent,'a','source-link',label);
@@ -21,6 +39,21 @@ function citeRow(parent, id, open=false) {
   if(id===0)issueLink(links,'incompetech.com','https://incompetech.com/');
   if(id===52)issueLink(links,'幸福感研究',issue02Sources[43].url);
   issueLink(links,item.label,item.url);
+  const track=appleSongPages[id];
+  if(track){
+    const player=put(parent,'div','song-entry');
+    const link=issueLink(player,'','https://music.apple.com/us/song/'+track.id);
+    link.className='apple-preview';
+    const logo=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    logo.setAttribute('viewBox','0 0 24 24');
+    logo.setAttribute('aria-hidden','true');
+    logo.innerHTML='<path fill="currentColor" d="M9 5.2 20.2 3v12.7c0 3.8-6.3 4.7-6.3 1.1 0-1.6 1.4-2.7 4.6-3V7.2L10.7 8.8v9.1c0 3.9-6.5 4.8-6.5 1 0-1.8 1.6-2.6 4.8-3.1Z"/>';
+    link.append(logo);
+    put(link,'span','',locale==='en'?'Preview on Apple Music':'Apple Music 试听');
+    link.setAttribute('aria-label',(locale==='en'?'Preview on Apple Music, ':'在 Apple Music 试听 ')+item.title+' · '+track.artist);
+    if(id===0)put(player,'small','alt-recording',locale==='en'?'Piano by Pascal Rogé · alternate recording':'另版演奏 · Pascal Rogé');
+    link.addEventListener('click',()=>{if(active==='hormones'&&!audio.paused)audio.pause()});
+  }
   d.open=open;
   let requested=false;
   sum.addEventListener('click',()=>{requested=true});
@@ -48,13 +81,54 @@ function issueDirectory() {
   const contents=put(section,'nav','source-toc');
   contents.setAttribute('aria-label','本期引用');
   const results=put(section,'div','source-results');
-  for(const [i,entry] of pages.entries()){
-    const btn=put(contents,'button');
-    put(btn,'span','',entry.title);
-    put(btn,'i','');
-    put(btn,'em','',number(i+1));
-    btn.onclick=()=>turn(i+1);
+  const head=paper.querySelector('.headrow');
+  const home=put(head,'button','directory-back');
+  home.type='button';
+  const main=[
+    ['书与摄影','Books & photography','萨拉·E. 希尔 · 石内都','Sarah E. Hill · Ishiuchi Miyako'],
+    ['音乐与访谈','Music & interviews','Loretta Lynn · Lorde · Kevin MacLeod','Loretta Lynn · Lorde · Kevin MacLeod'],
+    ['科学研究','Scientific research','月经周期、情绪与避孕选择','The cycle, mood and contraception']
+  ];
+  function directory(science,focus=false){
+    const en=locale==='en';
+    contents.replaceChildren();
+    contents.classList.toggle('subtopics',science);
+    home.hidden=!science;
+    home.textContent=en?'All sections':'全部目录';
+    head.querySelector('h3').textContent=science?(en?'Scientific research':'科学研究'):(en?'Contents':locale==='cat'?'咪嗷？':'目录');
+    field.placeholder=science?(en?'Search research':'搜索研究、作者或关键词'):(en?'Search all references':locale==='cat'?'喵？':'搜索全部引用');
+    field.setAttribute('aria-label',locale==='cat'?'搜索引用':field.placeholder);
+    contents.setAttribute('aria-label',head.querySelector('h3').textContent);
+    if(science){
+      for(const [i,entry] of pages.entries()){
+        if(i<2)continue;
+        const btn=put(contents,'button');
+        put(btn,'span','',en?entry.en:entry.title);
+        put(btn,'i','');
+        put(btn,'em','',number(i+1));
+        btn.onclick=()=>turn(i+1);
+      }
+    }else{
+      for(const [i,block] of main.entries()){
+        const btn=put(contents,'button','chapter-topic');
+        const text=put(btn,'span');
+        put(text,'strong','',block[en?1:0]);
+        put(text,'small','',block[en?3:2]);
+        if(i===2){
+          const sub=put(btn,'span','topic-more',en?'6 topics':'6 个主题');
+          put(sub,'i','sub-caret');
+        }else put(btn,'em','',number(i+1));
+        btn.onclick=i===2?()=>directory(true,true):()=>turn(i+1);
+      }
+    }
+    search();
+    if(focus){
+      book.scrollTop=paper.scrollTop=0;
+      (science?home:contents.lastElementChild).focus({preventScroll:true});
+    }
   }
+  home.onclick=()=>{field.value='';directory(false,true)};
+  section.refresh=()=>directory(contents.classList.contains('subtopics'));
   function search(){
     const raw=field.value.trim();
     const q=raw.toLowerCase().replace(/\s+/g,'');
@@ -62,7 +136,7 @@ function issueDirectory() {
     results.hidden=hits.hidden=!q;
     results.replaceChildren();
     if(!q)return;
-    const ids=pages.flatMap(entry=>entry.items.flatMap(leaf=>leaf[2]));
+    const ids=pages.slice(contents.classList.contains('subtopics')?2:0).flatMap(entry=>entry.items.flatMap(leaf=>leaf[2]));
     const matching=ids.filter(id=>{
       if(/^\[?\d{1,2}\]?$/.test(q))return id===Number(q.replace(/\D/g,''));
       const {title,source,orig,note}=issue02Sources[id];
@@ -76,10 +150,10 @@ function issueDirectory() {
   field.addEventListener('keydown',e=>{
     if(e.key==='Escape'){
       e.stopPropagation();
-      if(field.value){field.value='';search()}else field.blur();
+      if(field.value){field.value='';search()}else if(!home.hidden)home.click();else field.blur();
     }
   });
-  search();
+  directory(false);
 }
 function issueSpread(entry){
   for(const [idx,parent] of [plate,paper].entries()){
@@ -93,18 +167,13 @@ function issueSpread(entry){
   }
 }
 function localizeIssue02(){
-  const en=locale==='en',cat=locale==='cat';
-  const field=book.querySelector('.source-filter input');
-  if(!field)return;
-  const label=en?'Search by title, author or topic':cat?'喵？':'搜索作品、作者或关键词';
-  field.placeholder=label;
-  field.setAttribute('aria-label',cat?'搜索引用':label);
-  book.querySelectorAll('.source-toc button span').forEach((el,i)=>{
-    el.textContent=en?pages[i].en:pages[i].title;
-  });
-  const title=book.querySelector('.headrow h3');
-  title.textContent=en?'References':cat?'咪嗷？':'本期引用';
-  if(field.value)field.dispatchEvent(new Event('input'));
+  const en=locale==='en';
+  book.querySelector('.source-index')?.refresh();
+  for(const a of book.querySelectorAll('.apple-preview')){
+    a.querySelector('span').textContent=en?'Preview on Apple Music':'Apple Music 试听';
+    const alternate=a.parentElement.querySelector('.alt-recording');
+    if(alternate)alternate.textContent=en?'Piano by Pascal Rogé · alternate recording':'另版演奏 · Pascal Rogé';
+  }
 }
 
 // Match only this episode from the show's public RSS. Nothing from the feed is injected as HTML.

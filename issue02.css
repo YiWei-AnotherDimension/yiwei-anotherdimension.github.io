@@ -142,3 +142,56 @@
   .collection{width:min(70vw,27svh);gap:3.5svh}
   .collection .title{margin-top:10px;font-size:.92rem;letter-spacing:0}
 }
+
+/* Two cultural sections and a nested research index. */
+.source-issue [data-type=cover] .headrow{display:flex;justify-content:space-between;align-items:center;gap:14px}
+.source-issue .directory-back{padding:9px 0;color:var(--red);font-size:.94rem;letter-spacing:.04em;flex:none;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#91473970}
+.source-issue .source-toc:not(.subtopics){padding-top:clamp(16px,3.8vh,44px)}
+.source-issue .source-toc .chapter-topic,.source-issue .source-toc .chapter-topic:nth-child(3){
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  padding:clamp(22px,3.6vh,46px) 0;margin:0;
+  border-top:0;border-bottom:1px solid var(--line);min-height:84px
+}
+.source-issue .source-toc .chapter-topic:last-child{border-bottom:0}
+.source-issue .chapter-topic strong{display:block;font:400 clamp(1.24rem,1.67vw,2rem)/1.44 var(--types);letter-spacing:.085em}
+.source-issue .chapter-topic small{display:block;color:#705b4b;font-size:clamp(.9rem,1.02vw,1.125rem);line-height:1.55;letter-spacing:.02em;margin-top:7px}
+.source-issue .chapter-topic em{align-self:center;font-size:1.2rem}
+.source-issue .chapter-topic .topic-more{flex:none;color:var(--red);font-size:.94rem;display:flex;align-items:center;gap:9px;white-space:nowrap;letter-spacing:.015em}
+.source-issue .chapter-topic i.sub-caret{display:inline-block;width:7px;height:7px;transform:rotate(-45deg);border-right:1px solid;border-bottom:1px solid;flex:none}
+.source-issue .source-toc.subtopics button:nth-child(3){margin:0;border:0;padding:clamp(9px,1.52vh,22px) 0}
+.source-issue .source-toc.subtopics button{border-bottom:1px solid var(--line);min-height:clamp(52px,7.3vh,89px);align-items:center}
+.source-issue .source-toc.subtopics button:nth-child(3){border-bottom:1px solid var(--line)}
+.source-issue .source-toc.subtopics button i{border:0}
+.source-row:has(+ .song-entry){border-bottom:0}
+.source-row:has(+ .song-entry) summary{padding-bottom:5px}
+.song-entry{display:flex;gap:6px 15px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:0 0 12px}
+.apple-preview{display:inline-flex;align-items:center;gap:7px;min-height:37px;font:400 .93rem/1.35 var(--types);letter-spacing:.02em;color:#903935}
+.apple-preview svg{width:20px;height:20px;fill:currentColor}
+.apple-preview span{border-bottom:1px solid #94413969;padding:2px 0}
+.apple-preview:hover span{border-color:currentColor}
+.apple-preview:focus-visible{outline:2px solid #925341}
+.alt-recording{font:400 .875rem/1.45 var(--types);color:#65574b}
+.source-issue .source-row:has(+ .song-entry) .source-body{padding-bottom:0;margin-top:8px}
+[data-locale=en] .source-issue .chapter-topic strong{letter-spacing:.02em}
+@media(min-width:761px) and (max-width:970px){
+  .source-issue .chapter-topic small{font-size:.875rem}
+  .source-issue .chapter-topic .topic-more{font-size:.875rem}
+  .source-issue .source-toc .chapter-topic,.source-issue .source-toc .chapter-topic:nth-child(3){gap:7px}
+}
+@media(max-width:760px){
+  .source-issue .source-toc:not(.subtopics){padding-top:7px}
+  .source-issue .source-toc .chapter-topic,.source-issue .source-toc .chapter-topic:nth-child(3){padding:clamp(17px,2.9dvh,28px) 0;gap:8px}
+  .source-issue .chapter-topic strong{font-size:1.2rem}
+  .source-issue .chapter-topic em{font-size:1.05rem}
+  .source-issue .chapter-topic small{font-size:.875rem;letter-spacing:0;margin-top:5px}
+  .source-issue .chapter-topic .topic-more{font-size:.875rem;gap:7px}
+  .source-issue .source-toc.subtopics button,.source-issue .source-toc.subtopics button:nth-child(3){min-height:clamp(43px,6.6dvh,63px);padding:10px 0}
+  .source-issue .source-filter{margin-top:5px}
+  .source-issue .source-toc.subtopics button span{max-width:90%}
+  [data-locale=en] .source-issue .headrow h3{font-size:1.15rem;letter-spacing:.02em}
+  [data-locale=en] .source-issue .chapter-topic strong{font-size:1.12rem}
+  .source-issue .song-entry{padding-bottom:13px}
+}
+@media(max-height:700px){
+  .source-issue .source-toc .chapter-topic,.source-issue .source-toc .chapter-topic:nth-child(3){padding:13px 0;min-height:70px}
+}
