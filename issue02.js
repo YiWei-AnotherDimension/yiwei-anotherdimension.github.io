@@ -233,74 +233,40 @@ const issue02Sources = {
 };
 const issue02Tracks = [
   {
-    "type": "music",
-    "title": "The Pill",
-    "artist": "Loretta Lynn",
-    "subtitle": "Honky Tonk Girl: The Loretta Lynn Collection",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/04/37/95/043795ab-9377-55b8-ba39-6b77fe71dcf0/06UMGIM04690.rgb.jpg/600x600bb.jpg",
-    "links": [
-      {
-        "label": "Apple Music 试听",
-        "labelEn": "Preview on Apple Music",
-        "url": "https://music.apple.com/de/album/the-pill/1434914869?i=1434916384"
-      }
-    ],
-    "references": [
-      72
-    ]
+    type: "music",
+    title: "The Pill",
+    artist: "Loretta Lynn",
+    subtitle: "Honky Tonk Girl: The Loretta Lynn Collection",
+    cover: "https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/04/37/95/043795ab-9377-55b8-ba39-6b77fe71dcf0/06UMGIM04690.rgb.jpg/600x600bb.jpg",
+    appleMusic: "https://music.apple.com/de/album/the-pill/1434914869?i=1434916384",
+    references: [72]
   },
   {
-    "type": "music",
-    "title": "Hammer",
-    "artist": "Lorde",
-    "subtitle": "Virgin",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/3c/07/723c07a7-4ff6-b052-927d-6997fff13676/25UMGIM60545.rgb.jpg/600x600bb.jpg",
-    "links": [
-      {
-        "label": "Apple Music 试听",
-        "labelEn": "Preview on Apple Music",
-        "url": "https://music.apple.com/de/album/hammer/1810905299?i=1810905304"
-      }
-    ],
-    "references": [
-      73,
-      74
-    ]
+    type: "music",
+    title: "Hammer",
+    artist: "Lorde",
+    subtitle: "Virgin",
+    cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/3c/07/723c07a7-4ff6-b052-927d-6997fff13676/25UMGIM60545.rgb.jpg/600x600bb.jpg",
+    appleMusic: "https://music.apple.com/de/album/hammer/1810905299?i=1810905304",
+    references: [73, 74]
   },
   {
-    "type": "music",
-    "title": "Clearblue",
-    "artist": "Lorde",
-    "subtitle": "Virgin",
-    "cover": "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/3c/07/723c07a7-4ff6-b052-927d-6997fff13676/25UMGIM60545.rgb.jpg/600x600bb.jpg",
-    "links": [
-      {
-        "label": "Apple Music 试听",
-        "labelEn": "Preview on Apple Music",
-        "url": "https://music.apple.com/de/album/clearblue/1810905299?i=1810905316"
-      }
-    ],
-    "references": [
-      75,
-      76
-    ]
+    type: "music",
+    title: "Clearblue",
+    artist: "Lorde",
+    subtitle: "Virgin",
+    cover: "https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/3c/07/723c07a7-4ff6-b052-927d-6997fff13676/25UMGIM60545.rgb.jpg/600x600bb.jpg",
+    appleMusic: "https://music.apple.com/de/album/clearblue/1810905299?i=1810905316",
+    references: [75, 76]
   },
   {
-    "type": "music",
-    "title": "Gymnopedie No. 1",
-    "artist": "Kevin MacLeod",
-    "subtitle": "Erik Satie",
-    "cover": "@hormones",
-    "links": [
-      {
-        "label": "Apple Music 试听 · Pascal Rogé 另版演奏",
-        "labelEn": "Preview on Apple Music · Pascal Rogé (alternate recording)",
-        "url": "https://music.apple.com/de/album/gymnop%C3%A9die-no-1-lent-et-douloureux/1671006981?i=1671007682"
-      }
-    ],
-    "references": [
-      0
-    ]
+    type: "music",
+    title: "Gymnopedie No. 1",
+    artist: "Kevin MacLeod",
+    subtitle: "Erik Satie",
+    cover: "@hormones",
+    appleMusic: "https://music.apple.com/de/album/gymnop%C3%A9die-no-1-lent-et-douloureux/1671006981?i=1671007682",
+    references: [0]
   }
 ];
 const issue02Reading=issue02Sections.map(([title,en,left,right])=>({
