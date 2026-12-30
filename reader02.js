@@ -1,21 +1,3 @@
-const appleSongPages={
-  "0": {
-    "id": "1671007682",
-    "artist": "Pascal Rogé"
-  },
-  "72": {
-    "id": "1434916384",
-    "artist": "Loretta Lynn"
-  },
-  "73": {
-    "id": "1810905304",
-    "artist": "Lorde"
-  },
-  "75": {
-    "id": "1810905316",
-    "artist": "Lorde"
-  }
-};
 // Episode 02 — the original reference numbers stay stable across topics and search.
 function issueLink(parent, label, url) {
   const a=put(parent,'a','source-link',label);
@@ -24,36 +6,16 @@ function issueLink(parent, label, url) {
   a.rel='noopener noreferrer';
   return a;
 }
-function appleEntry(parent,id){
-  const item=issue02Sources[id];
-  const track=appleSongPages[id];
-  if(track){
-    const player=put(parent,'div','song-entry');
-    const link=issueLink(player,'','https://music.apple.com/us/song/'+track.id);
-    link.className='apple-preview';
-    const logo=document.createElementNS('http://www.w3.org/2000/svg','svg');
-    logo.setAttribute('viewBox','0 0 24 24');
-    logo.setAttribute('aria-hidden','true');
-    logo.innerHTML='<path fill="currentColor" d="M9 5.2 20.2 3v12.7c0 3.8-6.3 4.7-6.3 1.1 0-1.6 1.4-2.7 4.6-3V7.2L10.7 8.8v9.1c0 3.9-6.5 4.8-6.5 1 0-1.8 1.6-2.6 4.8-3.1Z"/>';
-    link.append(logo);
-    put(link,'span','',locale==='en'?'Preview on Apple Music':'Apple Music 试听');
-    link.setAttribute('aria-label',(locale==='en'?'Preview on Apple Music, ':'在 Apple Music 试听 ')+item.title+' · '+track.artist);
-    if(id===0)put(player,'small','alt-recording',locale==='en'?'Piano by Pascal Rogé · alternate recording':'另版演奏 · Pascal Rogé');
-    put(link,'i','', '↗').setAttribute('aria-hidden','true');
-    link.addEventListener('click',()=>{if(active==='hormones'&&!audio.paused)audio.pause()});
-  }
-}
-function issueTrack(entry){
+function trackReferences(entry){
   const back=put(paper.querySelector('.runhead'),'button','track-index');
   back.type='button';
   back.onclick=()=>{
     turn(0);
     paper.querySelector('[data-section="music"]').click();
   };
-  appleEntry(paper.querySelector('.player-seat'),entry.citeId);
   const stack=put(paper,'section','song-notes');
   stack.lang='zh-CN';
-  for(const id of entry.items[0][2])citeRow(stack,id,id===0);
+  for(const id of entry.references)citeRow(stack,id,id===0);
 }
 function citeRow(parent, id, open=false) {
   const item=issue02Sources[id];
@@ -71,7 +33,10 @@ function citeRow(parent, id, open=false) {
   if(id===0)issueLink(links,'incompetech.com','https://incompetech.com/');
   if(id===52)issueLink(links,'幸福感研究',issue02Sources[43].url);
   issueLink(links,item.label,item.url);
-  if(parent.classList.contains('source-results'))appleEntry(parent,id);
+  if(parent.classList.contains('source-results')){
+    const song=issue02Tracks.find(b=>b.references[0]===id);
+    if(song)actions(more,song);
+  }
   d.open=open;
   let requested=false;
   sum.addEventListener('click',()=>{requested=true});
@@ -161,7 +126,7 @@ function issueDirectory() {
     if(!q)return;
     const mode=contents.dataset.mode;
     const scope=pages.filter((entry,i)=>mode==='music'?entry.type==='music':mode==='science'?i>0&&entry.type==='sources':true);
-    const ids=scope.flatMap(entry=>entry.items.flatMap(leaf=>leaf[2]));
+    const ids=scope.flatMap(entry=>entry.references||entry.items.flatMap(leaf=>leaf[2]));
     const matching=ids.filter(id=>{
       const {title,source,orig,note}=issue02Sources[id];
       return [title,source,orig,note,id===0?'配乐 署名 萨蒂 Satie CC BY 4.0':''].join('').toLowerCase().replace(/\s+/g,'').includes(q);
@@ -195,11 +160,6 @@ function localizeIssue02(){
   book.querySelector('.source-index')?.refresh();
   const back=book.querySelector('.track-index');
   if(back)back.textContent=en?'Track list':'曲目目录';
-  for(const a of book.querySelectorAll('.apple-preview')){
-    a.querySelector('span').textContent=en?'Preview on Apple Music':'Apple Music 试听';
-    const alternate=a.parentElement.querySelector('.alt-recording');
-    if(alternate)alternate.textContent=en?'Piano by Pascal Rogé · alternate recording':'另版演奏 · Pascal Rogé';
-  }
 }
 
 // Match only this episode from the show's public RSS. Nothing from the feed is injected as HTML.

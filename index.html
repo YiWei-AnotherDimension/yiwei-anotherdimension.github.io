@@ -830,7 +830,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<link rel="stylesheet" href="issue02.css?v=02.10">
+<link rel="stylesheet" href="issue02.css?v=02.12">
 <link rel="alternate" type="application/rss+xml" title="异维周记" href="https://feeds.redcircle.com/20050fb2-0279-4834-9d72-3a591d5e8217">
 </head>
 <body>
@@ -949,8 +949,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </main>
 <script src="apple.js?v=903429ac47f8"></script>
 <script src="materials.js?v=0d746cd76191"></script>
-<script src="issue02.js?v=02.10"></script>
-<script src="reader02.js?v=02.11"></script>
+<script src="issue02.js?v=02.12"></script>
+<script src="reader02.js?v=02.12"></script>
 <script>
 const $=s=>document.querySelector(s);
 const stage=$('#stage'), enter=$('.enter'), entry=$('.entry-copy'), room=$('.room');
@@ -1285,6 +1285,7 @@ function artwork(parent,src,alt){
 function outside(p,label,url){
   if(!/^https?:\/\//i.test(url||''))return;
   const a=put(p,'a','resource',label+' ↗');a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+  return a;
 }
 function timeMark(p,raw){
   if(raw==null||raw==='')return;
@@ -1301,7 +1302,12 @@ function actions(p,block){
   if(!block.links?.length&&block.at==null)return;
   const line=put(p,'div','actions');
   timeMark(line,block.at);
-  for(const a of block.links||[])outside(line,a.label,a.url);
+  for(const a of block.links||[]){
+    const link=outside(line,locale==='en'&&a.labelEn?a.labelEn:a.label,a.url);
+    if(!link)continue;
+    if(a.labelEn){link.dataset.zh=a.label;link.dataset.en=a.labelEn}
+    if(block.type==='music')link.addEventListener('click',()=>{audio.pause();stopTrack()});
+  }
 }
 let shots=[],shot=0;
 function choose(i){
@@ -1439,6 +1445,7 @@ function musicPage(b){
   if(hasApple||b.audio)chooseVersion(!b.audio);
   else if(b.performer)put(paper,'p','artist',b.performer);
   actions(paper,b);
+  if(b.references?.length)trackReferences(b);
 }
 let category='music';
 function winterDirectory() {
@@ -1513,7 +1520,7 @@ function renderSection(node,b){
   const [cn,en]=types[b.type];
   const label=put(node,'div','runhead');
   put(label,'span','',cn);
-  if(b.type==='music'){musicPage(b);if(active==='hormones')issueTrack(b);return}
+  if(b.type==='music'){musicPage(b);return}
   if(b.type==='poem'){
     put(plate,'div','moon-disc');
     put(plate,'p','long-title',b.title);
@@ -1578,6 +1585,7 @@ function localizeMagazine(){
   for(const [selector,key] of Object.entries(actions))$(selector).setAttribute('aria-label',(locale==='cat'?words.zh:words[locale])[key]);
   for(const tab of book.querySelectorAll('.categories button'))tab.setAttribute('aria-label',(locale==='cat'?words.zh:words[locale])[tab.dataset.section]);
   if(soundMode==='podcast')set('.mini-art span',labelPiece(active));
+  for(const a of book.querySelectorAll('.actions a[data-en]'))a.textContent=(locale==='en'?a.dataset.en:a.dataset.zh)+' ↗';
   if(active==='hormones')localizeIssue02();
   if(!page){
     set('.masthead h2',say('res'));set('.issue .brand',say('name'));
