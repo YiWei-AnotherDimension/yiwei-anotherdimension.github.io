@@ -20,28 +20,6 @@ const issue02Sections = [
     ]
   ],
   [
-    "音乐与访谈",
-    "Music & interviews",
-    [
-      "从《The Pill》到《Hammer》",
-      "1975 · 2025",
-      [
-        72,
-        73,
-        74
-      ]
-    ],
-    [
-      "《Clearblue》与本期配乐",
-      "Lorde · Kevin MacLeod",
-      [
-        75,
-        76,
-        0
-      ]
-    ]
-  ],
-  [
     "荷尔蒙与月经周期",
     "Hormones & the menstrual cycle",
     [
@@ -253,6 +231,13 @@ const issue02Sources = {
   75: {"title":"Clearblue","source":"Lorde · Rolling Stone Australia","orig":"Lorde 谈《Clearblue》｜Rolling Stone Australia","note":"报道转述 Lorde 对验孕时复杂感受的描述，并介绍《Virgin》封面骨盆 X 光片上的宫内节育器。","url":"https://au.rollingstone.com/music/music-news/lorde-virgin-song-clearblue-pregnancy-test-77830","label":"阅读报道"},
   76: {"title":"歌里的等待与验孕结果","source":"NYLON · 《Clearblue》乐评","orig":"《Clearblue》的叙事｜NYLON 乐评","note":"文章从等待验孕结果的几分钟写起，梳理了《Clearblue》的叙事。","url":"https://www.nylon.com/entertainment/lorde-clearblue-lyrics-meaning","label":"阅读乐评"}
 };
-window.collections.hormones=issue02Sections.map(([title,en,left,right])=>({
+const issue02Tracks = [
+  {"type":"music","title":"The Pill","artist":"Loretta Lynn","subtitle":"Honky Tonk Girl: The Loretta Lynn Collection","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music122/v4/04/37/95/043795ab-9377-55b8-ba39-6b77fe71dcf0/06UMGIM04690.rgb.jpg/600x600bb.jpg","citeId":72,"items":[["","",[72]]]},
+  {"type":"music","title":"Hammer","artist":"Lorde","subtitle":"Virgin","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/3c/07/723c07a7-4ff6-b052-927d-6997fff13676/25UMGIM60545.rgb.jpg/600x600bb.jpg","citeId":73,"items":[["","",[73,74]]]},
+  {"type":"music","title":"Clearblue","artist":"Lorde","subtitle":"Virgin","cover":"https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/72/3c/07/723c07a7-4ff6-b052-927d-6997fff13676/25UMGIM60545.rgb.jpg/600x600bb.jpg","citeId":75,"items":[["","",[75,76]]]},
+  {"type":"music","title":"Gymnopedie No. 1","artist":"Kevin MacLeod","subtitle":"Erik Satie","cover":"@hormones","citeId":0,"items":[["","",[0]]]}
+];
+const issue02Reading=issue02Sections.map(([title,en,left,right])=>({
   type:'sources',title,en,items:[left,right]
 }));
+window.collections.hormones=[issue02Reading[0],...issue02Tracks,...issue02Reading.slice(1)];

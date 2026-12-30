@@ -830,7 +830,7 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
-<link rel="stylesheet" href="issue02.css?v=02.9">
+<link rel="stylesheet" href="issue02.css?v=02.10">
 <link rel="alternate" type="application/rss+xml" title="异维周记" href="https://feeds.redcircle.com/20050fb2-0279-4834-9d72-3a591d5e8217">
 </head>
 <body>
@@ -949,8 +949,8 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 </main>
 <script src="apple.js?v=903429ac47f8"></script>
 <script src="materials.js?v=0d746cd76191"></script>
-<script src="issue02.js?v=02.9"></script>
-<script src="reader02.js?v=02.9"></script>
+<script src="issue02.js?v=02.10"></script>
+<script src="reader02.js?v=02.10"></script>
 <script>
 const $=s=>document.querySelector(s);
 const stage=$('#stage'), enter=$('.enter'), entry=$('.entry-copy'), room=$('.room');
@@ -1513,7 +1513,7 @@ function renderSection(node,b){
   const [cn,en]=types[b.type];
   const label=put(node,'div','runhead');
   put(label,'span','',cn);
-  if(b.type==='music'){musicPage(b);return}
+  if(b.type==='music'){musicPage(b);if(active==='hormones')issueTrack(b);return}
   if(b.type==='poem'){
     put(plate,'div','moon-disc');
     put(plate,'p','long-title',b.title);

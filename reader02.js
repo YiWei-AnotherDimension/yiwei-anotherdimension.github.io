@@ -24,21 +24,8 @@ function issueLink(parent, label, url) {
   a.rel='noopener noreferrer';
   return a;
 }
-function citeRow(parent, id, open=false) {
+function appleEntry(parent,id){
   const item=issue02Sources[id];
-  const d=put(parent,'details','source-row');
-  d.dataset.cite=id;
-  const sum=put(d,'summary');
-  const topic=put(sum,'span','source-title');
-  put(topic,'span','',item.title);
-  put(topic,'small','',item.source);
-  const more=put(d,'div','source-body');
-  if(id!==1&&id!==31)put(more,'div','source-orig',(id?'['+id+']  ':'')+item.orig);
-  put(more,'p','',item.note);
-  const links=put(more,'div','source-links');
-  if(id===0)issueLink(links,'incompetech.com','https://incompetech.com/');
-  if(id===52)issueLink(links,'幸福感研究',issue02Sources[43].url);
-  issueLink(links,item.label,item.url);
   const track=appleSongPages[id];
   if(track){
     const player=put(parent,'div','song-entry');
@@ -52,8 +39,39 @@ function citeRow(parent, id, open=false) {
     put(link,'span','',locale==='en'?'Preview on Apple Music':'Apple Music 试听');
     link.setAttribute('aria-label',(locale==='en'?'Preview on Apple Music, ':'在 Apple Music 试听 ')+item.title+' · '+track.artist);
     if(id===0)put(player,'small','alt-recording',locale==='en'?'Piano by Pascal Rogé · alternate recording':'另版演奏 · Pascal Rogé');
+    put(link,'i','', '↗').setAttribute('aria-hidden','true');
     link.addEventListener('click',()=>{if(active==='hormones'&&!audio.paused)audio.pause()});
   }
+}
+function issueTrack(entry){
+  const back=put(paper.querySelector('.runhead'),'button','track-index');
+  back.type='button';
+  back.onclick=()=>{
+    turn(0);
+    paper.querySelector('[data-section="music"]').click();
+  };
+  appleEntry(paper.querySelector('.player-seat'),entry.citeId);
+  const stack=put(paper,'section','song-notes');
+  stack.lang='zh-CN';
+  for(const id of entry.items[0][2])citeRow(stack,id,id===0);
+}
+function citeRow(parent, id, open=false) {
+  const item=issue02Sources[id];
+  const d=put(parent,'details','source-row');
+  d.dataset.cite=id;
+  const sum=put(d,'summary');
+  const topic=put(sum,'span','source-title');
+  const trackTitles={72:'从孕妇裙到迷你裙',73:'恋爱，还是排卵？',75:'Lorde 谈验孕时的感受',0:'本期配乐与授权'};
+  put(topic,'span','',parent.classList.contains('song-notes')&&trackTitles[id]||item.title);
+  put(topic,'small','',item.source);
+  const more=put(d,'div','source-body');
+  if(id!==1&&id!==31)put(more,'div','source-orig',(id?'['+id+']  ':'')+item.orig);
+  put(more,'p','',item.note);
+  const links=put(more,'div','source-links');
+  if(id===0)issueLink(links,'incompetech.com','https://incompetech.com/');
+  if(id===52)issueLink(links,'幸福感研究',issue02Sources[43].url);
+  issueLink(links,item.label,item.url);
+  if(parent.classList.contains('source-results'))appleEntry(parent,id);
   d.open=open;
   let requested=false;
   sum.addEventListener('click',()=>{requested=true});
@@ -89,21 +107,25 @@ function issueDirectory() {
     ['音乐与访谈','Music & interviews','Loretta Lynn · Lorde · Kevin MacLeod','Loretta Lynn · Lorde · Kevin MacLeod'],
     ['科学研究','Scientific research','月经周期、情绪与避孕选择','The cycle, mood and contraception']
   ];
-  function directory(science,focus=false){
+  function directory(mode='',focus=false){
+    const music=mode==='music',science=mode==='science',nested=music||science;
+    const before=contents.dataset.mode;
+    contents.dataset.mode=mode;
     const en=locale==='en';
     contents.replaceChildren();
-    contents.classList.toggle('subtopics',science);
-    home.hidden=!science;
+    contents.classList.toggle('subtopics',nested);
+    home.hidden=!nested;
     home.textContent=en?'All sections':'全部目录';
-    head.querySelector('h3').textContent=science?(en?'Scientific research':'科学研究'):(en?'Contents':locale==='cat'?'咪嗷？':'目录');
-    field.placeholder=science?(en?'Search research':'搜索研究、作者或关键词'):(en?'Search all references':locale==='cat'?'喵？':'搜索全部引用');
+    head.querySelector('h3').textContent=music?(en?'Music & interviews':'音乐与访谈'):science?(en?'Scientific research':'科学研究'):(en?'Contents':locale==='cat'?'咪嗷？':'目录');
+    field.placeholder=music?(en?'Search music and interviews':'搜索曲目、音乐人或访谈'):science?(en?'Search research':'搜索研究、作者或关键词'):(en?'Search all references':locale==='cat'?'喵？':'搜索全部引用');
     field.setAttribute('aria-label',locale==='cat'?'搜索引用':field.placeholder);
     contents.setAttribute('aria-label',head.querySelector('h3').textContent);
-    if(science){
+    if(nested){
       for(const [i,entry] of pages.entries()){
-        if(i<2)continue;
+        if(music?entry.type!=='music':i===0||entry.type!=='sources')continue;
         const btn=put(contents,'button');
-        put(btn,'span','',en?entry.en:entry.title);
+        const title=put(btn,'span','',en&&entry.en?entry.en:entry.title);
+        if(music)put(title,'small','track-by',entry.artist);
         put(btn,'i','');
         put(btn,'em','',number(i+1));
         btn.onclick=()=>turn(i+1);
@@ -114,21 +136,22 @@ function issueDirectory() {
         const text=put(btn,'span');
         put(text,'strong','',block[en?1:0]);
         put(text,'small','',block[en?3:2]);
-        if(i===2){
-          const sub=put(btn,'span','topic-more',en?'6 topics':'6 个主题');
+        if(i>0){
+          btn.dataset.section=i===1?'music':'science';
+          const sub=put(btn,'span','topic-more',i===1?(en?'4 tracks':'4 首曲目'):(en?'6 topics':'6 个主题'));
           put(sub,'i','sub-caret');
         }else put(btn,'em','',number(i+1));
-        btn.onclick=i===2?()=>directory(true,true):()=>turn(i+1);
+        btn.onclick=i>0?()=>directory(btn.dataset.section,true):()=>turn(i+1);
       }
     }
     search();
     if(focus){
       book.scrollTop=paper.scrollTop=0;
-      (science?home:contents.lastElementChild).focus({preventScroll:true});
+      (nested?home:contents.querySelector('[data-section="'+before+'"]')||contents.firstElementChild).focus({preventScroll:true});
     }
   }
-  home.onclick=()=>{field.value='';directory(false,true)};
-  section.refresh=()=>directory(contents.classList.contains('subtopics'));
+  home.onclick=()=>{field.value='';directory('',true)};
+  section.refresh=()=>directory(contents.dataset.mode);
   function search(){
     const raw=field.value.trim();
     const q=raw.toLowerCase().replace(/\s+/g,'');
@@ -136,7 +159,9 @@ function issueDirectory() {
     results.hidden=hits.hidden=!q;
     results.replaceChildren();
     if(!q)return;
-    const ids=pages.slice(contents.classList.contains('subtopics')?2:0).flatMap(entry=>entry.items.flatMap(leaf=>leaf[2]));
+    const mode=contents.dataset.mode;
+    const scope=pages.filter((entry,i)=>mode==='music'?entry.type==='music':mode==='science'?i>0&&entry.type==='sources':true);
+    const ids=scope.flatMap(entry=>entry.items.flatMap(leaf=>leaf[2]));
     const matching=ids.filter(id=>{
       if(/^\[?\d{1,2}\]?$/.test(q))return id===Number(q.replace(/\D/g,''));
       const {title,source,orig,note}=issue02Sources[id];
@@ -153,7 +178,7 @@ function issueDirectory() {
       if(field.value){field.value='';search()}else if(!home.hidden)home.click();else field.blur();
     }
   });
-  directory(false);
+  directory();
 }
 function issueSpread(entry){
   for(const [idx,parent] of [plate,paper].entries()){
@@ -169,6 +194,8 @@ function issueSpread(entry){
 function localizeIssue02(){
   const en=locale==='en';
   book.querySelector('.source-index')?.refresh();
+  const back=book.querySelector('.track-index');
+  if(back)back.textContent=en?'Track list':'曲目目录';
   for(const a of book.querySelectorAll('.apple-preview')){
     a.querySelector('span').textContent=en?'Preview on Apple Music':'Apple Music 试听';
     const alternate=a.parentElement.querySelector('.alt-recording');
