@@ -1,0 +1,12 @@
+name = "yiwei-guestbook"
+main = "worker.mjs"
+compatibility_date = "2025-11-01"
+workers_dev = true
+
+[vars]
+GALLERY_ORIGIN = "https://yiwei-anotherdimension.github.io"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "yiwei-guestbook"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"

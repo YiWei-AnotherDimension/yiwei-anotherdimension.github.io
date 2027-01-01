@@ -832,6 +832,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
  -->
 <link rel="stylesheet" href="issue02.css?v=02.12">
 <link rel="alternate" type="application/rss+xml" title="异维周记" href="https://feeds.redcircle.com/20050fb2-0279-4834-9d72-3a591d5e8217">
+<link rel="stylesheet" href="guestbook.css?v=1">
 </head>
 <body>
 <main id="stage">
@@ -846,6 +847,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         <h1 id="gallery-title" tabindex="-1">异维周记</h1>
         <button class="back" type="button">返回入口</button>
       </header>
+      <button type="button" class="guest-door" aria-controls="guestbook" hidden><span>去留言墙</span></button>
       <button class="walk" type="button" aria-controls="works"><span>走近看画</span></button>
       <ul id="works" class="collection" aria-label="节目">
         <li>
@@ -951,6 +953,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <script src="materials.js?v=0d746cd76191"></script>
 <script src="issue02.js?v=02.12"></script>
 <script src="reader02.js?v=02.12"></script>
+<script src="guestbook.js?v=1"></script>
 <script>
 const $=s=>document.querySelector(s);
 const stage=$('#stage'), enter=$('.enter'), entry=$('.entry-copy'), room=$('.room');
@@ -1047,6 +1050,19 @@ function travel(to,instant){
   motion=requestAnimationFrame(tick);
 }
 function show(next,instant=false){
+  if(view==='guestbook'){
+    if(next===view)return;
+    visitorWall.close();
+    view='gallery';
+    if(next==='gallery')return;
+  }
+  if(next==='guestbook'){
+    if(view!=='gallery')show('gallery',true);
+    clearTimeout(focusTimer);
+    view=next;
+    visitorWall.open(instant);
+    return;
+  }
   if (episodes[next]) {
     clearTimeout(focusTimer);
     if(!view || view==='gallery') show('overview',true);
@@ -1076,7 +1092,7 @@ function go(next){
 }
 function retreat(){
   if(!view)return;
-  const next=episodes[view]?'overview':view==='overview'?'gallery':'';
+  const next=episodes[view]?'overview':(view==='overview'||view==='guestbook')?'gallery':'';
   if(episodes[view]&&episodes[history.state?.from]){history.back();return}
   if(history.state?.from===next)history.back();
   else{
@@ -1084,14 +1100,17 @@ function retreat(){
     show(next);
   }
 }
-function route(){return ['#overview','#gallery','#hormones','#winter','#prologue'].includes(location.hash)?location.hash.slice(1):''}
+function route(){
+  if(location.hash==='#guestbook' && window.visitorWall)return 'guestbook';
+  return ['#overview','#gallery','#hormones','#winter','#prologue'].includes(location.hash)?location.hash.slice(1):''}
 enter.onclick=()=>go('gallery');
 walk.onclick=()=>go('overview');
+if(window.visitorWall)visitorWall.connect(()=>go('guestbook'),retreat);
 back.onclick=retreat;
 addEventListener('popstate',()=>show(route()));
 addEventListener('hashchange',()=>{if(route()!==view)show(route())});
 addEventListener('keydown',e=>{
-  if(e.target.matches('select')||$('.viewer').open||!view||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
+  if(view==='guestbook'||e.target.matches('select')||$('.viewer').open||!view||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
   if (episodes[view] && !res.hidden && res.getBoundingClientRect().top < innerHeight*.38 && e.key==='Escape') {
     e.preventDefault();toHero();return;
   }
@@ -1750,6 +1769,7 @@ function applyLanguage(){
   $('.to-res').setAttribute('aria-label',en?'Open Resonance':'打开余响');
   $('.cue').textContent=say('cue');$('.motto').textContent=say('motto');
   $('.walk span').textContent=say('near');
+  window.visitorWall?.translate(locale);
   back.textContent=say(view==='overview'?'far':'exit');
   $('.leave').textContent=say('wall');
   for(const [button,key] of [[enter,'cue'],[walk,'near'],[$('.leave'),'wall']]){
